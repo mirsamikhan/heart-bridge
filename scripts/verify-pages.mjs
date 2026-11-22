@@ -53,4 +53,11 @@ for (const file of posts.filter(file => file.endsWith('.md'))) {
     await access(page);
   }
 }
-console.log(`Verified route entry points, 404 shell, local slideshow/leadership/partner images, ${fontCount} font references, and blog deep links.`);
+const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
+assert(sitemap.includes('https://dilseprogram.org/'));
+assert(sitemap.includes('https://dilseprogram.org/contact/'));
+assert(sitemap.includes('https://dilseprogram.org/blog/'));
+assert(!sitemap.includes('https://dilseprogram.org/health-sites'));
+const robots = await readFile(new URL('robots.txt', dist), 'utf8');
+assert(robots.includes('Sitemap: https://dilseprogram.org/sitemap.xml'));
+console.log(`Verified route entry points, 404 shell, local slideshow/leadership/partner images, ${fontCount} font references, blog deep links, sitemap, and robots.txt.`);
