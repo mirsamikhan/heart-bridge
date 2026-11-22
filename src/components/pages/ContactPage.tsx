@@ -8,6 +8,10 @@ import { Label } from '@/components/ui/label';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
+const CONTACT_RECIPIENTS = ['dilsedfw@gmail.com', 'dilsedfw@outlook.com'] as const;
+const CONTACT_PRIMARY = CONTACT_RECIPIENTS[0];
+const CONTACT_CC = CONTACT_RECIPIENTS[1];
+
 export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: '',
@@ -16,15 +20,51 @@ export default function ContactPage() {
     message: '',
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real implementation, this would send the form data to a backend
-    // For now, we'll just show a success message
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    const response = await fetch(`https://formsubmit.co/ajax/${CONTACT_PRIMARY}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+        _replyto: formData.email,
+        _subject: `DilSe Contact: ${formData.subject}`,
+        _cc: CONTACT_CC,
+        _template: 'table',
+        _captcha: 'false',
+      }),
+    });
+
+    const result = (await response.json().catch(() => null)) as
+      | { success?: string | boolean; message?: string }
+      | null;
+
+    if (!response.ok || result?.success === 'false' || result?.success === false) {
+      setIsSubmitting(false);
+      setSubmitError(
+        result?.message ||
+          'Unable to send your message right now. Please email DilSeDFW@outlook.com or try again shortly.'
+      );
+      return;
+    }
+
+    setIsSubmitting(false);
     setIsSubmitted(true);
+    setFormData({ name: '', email: '', subject: '', message: '' });
     setTimeout(() => {
       setIsSubmitted(false);
-      setFormData({ name: '', email: '', subject: '', message: '' });
     }, 5000);
   };
 
@@ -216,13 +256,20 @@ export default function ContactPage() {
                       />
                     </div>
 
+                    {submitError ? (
+                      <p role="alert" className="font-paragraph text-sm text-destructive">
+                        {submitError}
+                      </p>
+                    ) : null}
+
                     <Button 
                       type="submit"
                       size="lg"
+                      disabled={isSubmitting}
                       className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-paragraph text-base py-6 h-auto rounded-lg"
                     >
                       <Send className="w-5 h-5 mr-2" />
-                      Send Message
+                      {isSubmitting ? 'Sending...' : 'Send Message'}
                     </Button>
                   </form>
                 )}

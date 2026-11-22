@@ -1,6 +1,6 @@
 // HPI 1.7-V
-import { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
   Users, 
@@ -85,44 +85,69 @@ const SLIDESHOW_IMAGES = [
   { src: '/homepage/community-8.jpg', alt: 'Volunteers at an outdoor health outreach table with the UT Southwestern Medical Center banner visible' },
 ];
 
+const COMMUNITY_VIDEO_ID = 'Q1qVjD6BJkQ';
+const COMMUNITY_VIDEO_EMBED = `https://www.youtube-nocookie.com/embed/${COMMUNITY_VIDEO_ID}?autoplay=1&playsinline=1&controls=1&rel=0`;
+const COMMUNITY_VIDEO_POSTER = `https://i.ytimg.com/vi/${COMMUNITY_VIDEO_ID}/hqdefault.jpg`;
+
 export default function HomePage() {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [loadedSlides, setLoadedSlides] = useState(() => new Set([0, 1]));
+  const [videoStarted, setVideoStarted] = useState(false);
+  const slideCount = SLIDESHOW_IMAGES.length;
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
-
-  const yParallax = useTransform(scrollYProgress, [0, 1], [0, -100]);
-  const yBackground = useTransform(scrollYProgress, [0, 1], [0, 50]);
-
-  // Auto-advance slideshow
+  // Keep current + neighbors mounted so fades stay smooth without loading all 8 eagerly
   useEffect(() => {
+    setLoadedSlides((previous) => {
+      const next = new Set(previous);
+      next.add(currentSlide);
+      next.add((currentSlide + 1) % slideCount);
+      next.add((currentSlide - 1 + slideCount) % slideCount);
+      return next.size === previous.size ? previous : next;
+    });
+  }, [currentSlide, slideCount]);
+
+  // Auto-advance slideshow; pause when the tab is hidden to avoid background thrash
+  useEffect(() => {
+    if (!autoPlay) return;
+
     let interval: ReturnType<typeof setInterval> | undefined;
-    
-    if (autoPlay) {
+
+    const start = () => {
       interval = setInterval(() => {
-        setCurrentSlide((prev) => (prev + 1) % SLIDESHOW_IMAGES.length);
-      }, 2000);
-    }
-    
-    return () => {
-      if (interval) clearInterval(interval);
+        setCurrentSlide((prev) => (prev + 1) % slideCount);
+      }, 4000);
     };
-  }, [autoPlay]);
+
+    const stop = () => {
+      if (interval) clearInterval(interval);
+      interval = undefined;
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    if (!document.hidden) start();
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [autoPlay, slideCount]);
 
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % SLIDESHOW_IMAGES.length);
+    setCurrentSlide((prev) => (prev + 1) % slideCount);
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + SLIDESHOW_IMAGES.length) % SLIDESHOW_IMAGES.length);
+    setCurrentSlide((prev) => (prev - 1 + slideCount) % slideCount);
   };
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-background font-paragraph overflow-clip selection:bg-primary selection:text-white">
+    <div className="min-h-screen bg-background font-paragraph overflow-clip selection:bg-primary selection:text-white">
       <Header />
       {/* --- HERO SECTION --- */}
       {/* Design: Full bleed, deep medical blue, academic authority. */}
@@ -132,15 +157,9 @@ export default function HomePage() {
            <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,_#ffffff_1px,_transparent_1px)] bg-[length:40px_40px]"></div>
         </div>
         
-        {/* Parallax Background Elements */}
-        <motion.div 
-          style={{ y: yParallax }}
-          className="absolute top-20 right-10 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" 
-        />
-        <motion.div 
-          style={{ y: yBackground }}
-          className="absolute bottom-20 left-10 w-72 h-72 bg-secondary/20 rounded-full blur-3xl pointer-events-none" 
-        />
+        {/* Soft decorative blobs (static — no scroll-linked transforms) */}
+        <div className="absolute top-20 right-10 w-96 h-96 bg-white/5 rounded-full blur-2xl pointer-events-none will-change-auto" />
+        <div className="absolute bottom-20 left-10 w-72 h-72 bg-secondary/20 rounded-full blur-2xl pointer-events-none will-change-auto" />
 
         <div className="relative z-10 max-w-[90rem] mx-auto px-6 lg:px-10 w-full grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Text Content */}
@@ -191,19 +210,22 @@ export default function HomePage() {
               aria-label="DilSe community photos"
               className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-white/5"
             >
-              {SLIDESHOW_IMAGES.map((image, index) => (
-                <motion.img
-                  key={image.src}
-                  src={image.src}
-                  alt={image.alt}
-                  aria-hidden={index !== currentSlide}
-                  initial={false}
-                  animate={{ opacity: index === currentSlide ? 1 : 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  loading="eager"
-                />
-              ))}
+              {SLIDESHOW_IMAGES.map((image, index) => {
+                if (!loadedSlides.has(index)) return null;
+                const isActive = index === currentSlide;
+                return (
+                  <img
+                    key={image.src}
+                    src={image.src}
+                    alt={image.alt}
+                    aria-hidden={!isActive}
+                    decoding="async"
+                    fetchPriority={index === 0 ? 'high' : 'low'}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-out ${isActive ? 'opacity-100' : 'opacity-0'}`}
+                  />
+                );
+              })}
               <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
               <button type="button" onClick={prevSlide} aria-label="Previous photo" className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/45 hover:bg-black/65 text-white p-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
                 <ChevronLeft className="w-5 h-5" />
@@ -323,14 +345,40 @@ export default function HomePage() {
             </h2>
           </div>
           <div className="w-full max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-xl bg-black">
-            <iframe
-              className="block w-full aspect-video min-h-[200px] border-0"
-              src="https://www.youtube-nocookie.com/embed/Q1qVjD6BJkQ?autoplay=1&mute=1&playsinline=1&controls=1&rel=0"
-              title="DilSe — Our Mission in Action at the TANTEX 5K Run"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
+            {videoStarted ? (
+              <iframe
+                className="block w-full aspect-video min-h-[200px] border-0"
+                src={COMMUNITY_VIDEO_EMBED}
+                title="DilSe — Our Mission in Action at the TANTEX 5K Run"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoPlay(false);
+                  setVideoStarted(true);
+                }}
+                aria-label="Play community video"
+                className="relative block w-full aspect-video min-h-[200px] group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <img
+                  src={COMMUNITY_VIDEO_POSTER}
+                  alt=""
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition-colors" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-primary shadow-lg group-hover:scale-105 transition-transform">
+                    <Play className="w-7 h-7 ml-0.5" fill="currentColor" aria-hidden="true" />
+                  </span>
+                </span>
+              </button>
+            )}
           </div>
           <p className="text-center font-paragraph text-sm text-primary mt-4">
             <a href="https://youtu.be/Q1qVjD6BJkQ" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Watch on YouTube</a>
@@ -405,7 +453,7 @@ export default function HomePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: idx * 0.2 }}
-                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 md:p-8 hover:bg-white/10 transition-colors duration-300"
+                className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 hover:bg-white/10 transition-colors duration-300"
               >
                 <div className="flex items-start justify-between mb-8">
                   <div className="bg-secondary/20 p-4 rounded-2xl">
