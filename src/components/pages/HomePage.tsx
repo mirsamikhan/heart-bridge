@@ -175,7 +175,7 @@ export default function HomePage() {
                 <span className="text-secondary">South Asian Heart & Brain Program</span>
               </h1>
               <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
-                Free heart health screenings, practical education, and ongoing support for South Asian communities across Dallas–Fort Worth.
+                Free heart health screenings, culturally tailored education, and lifestyle coaching for South Asian communities across Dallas–Fort Worth.
               </p>
             </motion.div>
 

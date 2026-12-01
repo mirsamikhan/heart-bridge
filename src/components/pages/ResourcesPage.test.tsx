@@ -6,9 +6,9 @@ import ResourcesPage, { HANDOUTS } from './ResourcesPage';
 afterEach(cleanup);
 function renderPage() { render(<MemoryRouter initialEntries={['/resources/educational-handouts']}><ResourcesPage /></MemoryRouter>); }
 
-it('shows the five supplied handouts with uncropped previews and original downloads', () => {
+it('shows the supplied handouts with uncropped previews and original downloads', () => {
   renderPage();
-  expect(screen.getAllByRole('img', { name: /^Preview of/ })).toHaveLength(5);
+  expect(screen.getAllByRole('img', { name: /^Preview of/ })).toHaveLength(HANDOUTS.length);
   for (const item of HANDOUTS) {
     expect(screen.getByRole('link', { name: `Download ${item.title}`, exact: true })).toHaveAttribute('href', item.file);
     expect(screen.getByRole('link', { name: `Download ${item.title}`, exact: true })).toHaveAttribute('download');

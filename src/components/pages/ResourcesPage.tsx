@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 
 export const HANDOUTS = [
   { title: 'DilSe Patient & PCP Checklist', category: 'Care Visits', format: 'PNG', file: '/handouts/dilse-patient-pcp-checklist.png', pages: ['/handouts/dilse-patient-pcp-checklist.png'], description: 'A checklist to bring to your primary-care visit, with questions and topics to discuss.' },
+  { title: 'Free Clinic List', category: 'Care Visits', format: 'PDF', file: '/handouts/free-clinic-list.pdf', pages: ['/resource-previews/free-clinic-list.jpg'], description: 'A one-page list of free and low-cost clinics across Dallas–Fort Worth, with addresses, phone numbers, services, and schedules.' },
   { title: 'Heart Healthy Recipe Ideas', category: 'Nutrition', format: 'PNG', file: '/handouts/heart-healthy-recipe-ideas.png', pages: ['/handouts/heart-healthy-recipe-ideas.png'], description: 'Ideas for breakfast, lunch, dinner, and snacks inspired by South Asian meals.' },
   { title: 'Heart Health Diet for South Asians', category: 'Nutrition', format: 'PDF', file: '/handouts/heart-health-diet.pdf', pages: ['/resource-previews/heart-health-diet.png'], description: 'An illustrated guide to food choices and everyday swaps for heart health.' },
   { title: 'Type 2 Diabetes in South Asians', category: 'Diabetes', format: 'PDF', file: '/handouts/type-2-diabetes.pdf', pages: ['/resource-previews/type-2-diabetes.png'], description: 'A one-page overview of type 2 diabetes, risk factors, and prevention topics.' },
