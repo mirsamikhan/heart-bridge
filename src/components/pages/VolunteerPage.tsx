@@ -318,7 +318,7 @@ export default function VolunteerPage() {
                 <strong>Training is provided:</strong> All volunteers receive comprehensive training in screening protocols, health education, and data collection before serving at community sites.
               </p>
               <p className="font-paragraph text-base text-foreground leading-relaxed">
-                <strong>Clear scope of practice:</strong> Volunteers provide education and support but do not provide medical advice. All protocols are developed in collaboration with UT Southwestern physicians.
+                <strong>Clear scope of practice:</strong> Volunteers provide education and support but do not provide medical advice.
               </p>
               <p className="font-paragraph text-base text-foreground leading-relaxed">
                 <strong>Service and research hours:</strong> Volunteer work with DilSe is eligible for service hours and can provide valuable public health research experience for students.

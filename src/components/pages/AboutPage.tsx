@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Heart, Users, Target, Award } from 'lucide-react';
+import { Heart, Users, Target } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -72,7 +72,7 @@ export default function AboutPage() {
                 { name: 'Leah Harris', role: 'Education Officer', photo: '/officers/leah-harris-headshot.png' },
                 { name: 'Asma Mohammed', role: 'Secretary', photo: '/officers/asma-mohammed-headshot.png' },
                 { name: 'Samaira Srivastva', role: 'Administrative Officer', photo: '/officers/samaira-srivastva-headshot.png' },
-                { name: 'Harneet Bains', role: 'Training Officer', photo: '/officers/harneet-bains-headshot.png' },
+                { name: 'Harneet Bains', role: 'Training Officer and Site Coordinator', photo: '/officers/harneet-bains-headshot.png' },
                 { name: 'Samatha Belatur', role: 'Community Outreach Officer', photo: '/officers/samatha-belatur-headshot.png' },
               ].map(member => (
                 <article key={member.name} className="bg-white border border-primary/10 rounded-2xl p-6 text-center shadow-sm">
@@ -121,7 +121,7 @@ export default function AboutPage() {
             What Drives Us
           </motion.h2>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -173,24 +173,6 @@ export default function AboutPage() {
               </h3>
               <p className="font-paragraph text-base text-foreground">
                 Education and resources designed specifically for South Asian lifestyles and diets
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="bg-secondary rounded-2xl p-8"
-            >
-              <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mb-6">
-                <Award className="w-8 h-8 text-primary-foreground" />
-              </div>
-              <h3 className="font-heading text-xl md:text-2xl text-secondary-foreground mb-4">
-                Academic Rigor
-              </h3>
-              <p className="font-paragraph text-base text-foreground">
-                Developed with UT Southwestern physicians and contributing to public health research
               </p>
             </motion.div>
           </div>
