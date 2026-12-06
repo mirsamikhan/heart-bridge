@@ -76,8 +76,7 @@ export default function DonatePage() {
                 Evidence-Based Care
               </h3>
               <p className="font-paragraph text-base text-foreground">
-                Donations fund the longitudinal research infrastructure developed with
-                UT Southwestern physicians that drives early detection and prevention.
+                Donations fund the longitudinal research infrastructure that drives early detection and prevention.
               </p>
             </motion.div>
 
@@ -121,11 +120,6 @@ export default function DonatePage() {
                 <strong>100% community-directed:</strong> DilSe is a volunteer-driven program.
                 Donations directly fund screening supplies, health-education materials, and the
                 coordination infrastructure that keeps our sites running week after week.
-              </p>
-              <p className="font-paragraph text-base text-foreground leading-relaxed">
-                <strong>Physician-supervised research:</strong> All protocols are developed in
-                collaboration with UT Southwestern Medical Center faculty, ensuring that every
-                dollar contributes to scientifically rigorous, culturally appropriate care.
               </p>
               <p className="font-paragraph text-base text-foreground leading-relaxed">
                 <strong>Tax-deductible giving:</strong> DilSe is part of a registered nonprofit
